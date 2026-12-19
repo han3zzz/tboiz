@@ -209,13 +209,65 @@ footer .live{display:inline-flex;gap:8px;align-items:center;margin-bottom:8px}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
 
+.burger{display:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(139,92,246,.12);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:10px}
+.burger i{display:block;width:18px;height:2px;border-radius:2px;background:#fff;transition:transform .3s,opacity .3s}
+nav.open .burger i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+nav.open .burger i:nth-child(2){opacity:0}
+nav.open .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mob-only{display:none}
+.nav-r{display:flex;align-items:center}
 @media(max-width:900px){
-  #home{grid-template-columns:1fr;text-align:left}
-  .about{grid-template-columns:1fr}
-  .links{display:none}
-  .c1{right:-4%}.c2{left:-4%}.c3{right:0}
+  #home{grid-template-columns:1fr;gap:10px;padding-top:110px;min-height:auto;padding-bottom:50px}
+  .stage{order:-1;height:min(430px,100vw);margin-top:6px}
+  .tilt{width:min(260px,64vw)}
+  .about{grid-template-columns:1fr;gap:28px}
+  nav{padding:8px 10px 8px 16px;flex-wrap:wrap}
+  .links{display:none;order:3;width:100%;flex-direction:column;gap:0;padding-top:8px;margin-top:8px;border-top:1px solid var(--line)}
+  nav.open .links{display:flex}
+  .links a{padding:13px 4px;font-size:1rem;border-bottom:1px solid rgba(139,92,246,.12)}
+  .links a::after{display:none}
+  .links a.hire{color:var(--c);border-bottom:0}
+  .mob-only{display:block}
+  .burger{display:flex}
+  .nav-r{margin-left:auto}
+  .c1{right:-10%;top:2%}.c2{left:-12%;bottom:22%}.c3{right:-4%;bottom:-6%}
+  .chip{font-size:.68rem;padding:7px 11px}
   .ring{display:none}
-  section{padding:80px 6vw}
+  section{padding:70px 6vw}
+  h2{margin-top:12px}
+}
+@media(max-width:600px){
+  .nav-cta{display:none}
+  .logo{font-size:1.05rem}
+  .stage{height:min(400px,104vw)}
+  h1{font-size:clamp(2.6rem,13vw,3.6rem)}
+  .lead{font-size:.98rem}
+  .cta .btn{flex:1 1 auto;justify-content:center}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}
+  .mini strong{font-size:1.25rem}
+  .mini div{font-size:.68rem}
+  .stats{gap:10px}
+  .stat{padding:16px 4px}
+  .stat b{font-size:1.6rem}
+  .stat span{font-size:.7rem}
+  .glass{padding:22px 18px;border-radius:18px}
+  .term{font-size:.74rem;overflow-x:auto}
+  .tl{padding-left:26px}
+  .tl::before{left:5px}
+  .tl .it{padding:18px 18px}
+  .tl .it::after{left:-27px;width:15px;height:15px;top:24px}
+  .it .hash{font-size:.62rem;white-space:nowrap}
+  .mint{padding:46px 18px;border-radius:22px}
+  .mint .btn{width:100%;justify-content:center}
+  .mint>div[style]{flex-direction:column}
+  .socials{gap:10px}
+  .socials a{flex:1 1 42%;justify-content:center;padding:11px 12px;font-size:.78rem}
+  footer{font-size:.68rem;padding:28px 16px 40px}
+  #toast{max-width:calc(100% - 32px);text-align:center;font-size:.78rem}
+}
+@media(max-width:360px){
+  .chip.c1{display:none}
+  .socials a{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -237,9 +289,10 @@ footer .live{display:inline-flex;gap:8px;align-items:center;margin-bottom:8px}
     <span class="cfg-handle">yourname.eth</span>
   </a>
   <div class="links">
-    <a href="#about">About</a><a href="#journey">Journey</a><a href="#contact">Contact</a>
+    <a href="#about">About</a><a href="#journey">Journey</a><a href="#contact">Contact</a><a href="#contact" class="mob-only hire">Hire Me</a>
   </div>
-  <a class="btn" href="#contact"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>Hire Me</a>
+  <div class="nav-r"><a class="btn nav-cta" href="#contact"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>Hire Me</a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
 </nav>
 
 <section id="home">
@@ -462,6 +515,30 @@ const CONFIG = {
     });
   })();
 
+  // mobile menu
+  (function(){
+    const nav=$('nav'),bg=$('#burger');
+    bg.addEventListener('click',()=>{const o=nav.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
+    $$('.links a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');bg.setAttribute('aria-expanded',false)}));
+  })();
+
+  // touch: drag finger over avatar to tilt it
+  (function(){
+    if(fine||reduce)return;
+    const tilt=$('#tilt'),stage=$('#stage'),ph=$('.photo'),holo=$('.holo');
+    function mv(e){
+      const p=e.touches[0],r=stage.getBoundingClientRect(),x=Math.min(1,Math.max(0,(p.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(p.clientY-r.top)/r.height));
+      tilt.classList.remove('rest');
+      tilt.style.setProperty('--ry',((x-.5)*34)+'deg');tilt.style.setProperty('--rx',((.5-y)*28)+'deg');
+      ph.style.setProperty('--mx',(x*100)+'%');ph.style.setProperty('--my',(y*100)+'%');
+      holo.style.setProperty('--hx',(x*100)+'%');holo.style.setProperty('--hy',(y*100)+'%');
+    }
+    function end(){tilt.classList.add('rest');tilt.style.setProperty('--rx','0deg');tilt.style.setProperty('--ry','0deg')}
+    stage.addEventListener('touchstart',mv,{passive:true});
+    stage.addEventListener('touchmove',mv,{passive:true});
+    stage.addEventListener('touchend',end);stage.addEventListener('touchcancel',end);
+  })();
+
   // toast
   const toast=$('#toast');let tt;
   function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2600)}
@@ -480,7 +557,7 @@ const CONFIG = {
     const canvas=$('#bg');
     let renderer;
     try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true})}catch(e){return}
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2));
     const scene=new THREE.Scene();
     const cam=new THREE.PerspectiveCamera(60,1,.1,300);cam.position.z=32;
     const root=new THREE.Group();scene.add(root);
